@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milk Business Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .section {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .date-selector {
+            background: white;
+        }
+
+        .date-selector label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-card {
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid;
+        }
+
+        .summary-card.revenue {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        .summary-card.sold {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .summary-card.expenses {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .summary-card.profit {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        .summary-card.loss {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #ea580c;
+        }
+
+        .summary-card h3 {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .summary-card .amount {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .monthly-summary {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .monthly-summary h3 {
+            margin-bottom: 0.75rem;
+            color: #374151;
+        }
+
+        .monthly-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .monthly-item span {
+            display: block;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .monthly-item .value {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 2px solid #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .records-section {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .record-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .record-title {
+            flex: 1;
+        }
+
+        .record-title h4 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-tag {
+            display: inline-block;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .record-profit {
+            text-align: right;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .profit-positive {
+            color: #15803d;
+        }
+
+        .profit-negative {
+            color: #dc2626;
+        }
+
+        .record-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .record-summary {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #dc2626;
+            font-size: 0.75rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .delete-btn:hover {
+            text-decoration: underline;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .modal-header p {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .source-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .source-btn {
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            background: #f9fafb;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .source-btn.active {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .preview-box {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .preview-box h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .preview-details {
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .modal-footer .btn {
+            flex: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                box-shadow: none;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📦 Milk Business Tracker</h1>
+            <p>Stock-based Financial Tracking</p>
+        </div>
+
+        <!-- Date Selector -->
+        <div class="section date-selector">
+            <label for="selectedDate">📅 Select Date:</label>
+            <input type="date" id="selectedDate" class="date-input">
+        </div>
+
+        <!-- Daily Summary -->
+        <div class="section">
+            <h3 style="margin-bottom: 1rem; color: #374151;">Daily Summary</h3>
+            <div class="summary-grid">
+                <div class="summary-card revenue">
+                    <h3>💰 Revenue</h3>
+                    <div class="amount" id="dailyRevenue">₹0</div>
+                </div>
+                <div class="summary-card sold">
+                    <h3>📦 Total Sold</h3>
+                    <div class="amount" id="dailySold">0 units</div>
+                </div>
+            </div>
+            <div class="summary-grid">
+                <div class="summary-card expenses">
+                    <h3>📉 Expenses</h3>
+                    <div class="amount" id="dailyExpenses">₹0</div>
+                </div>
+                <div class="summary-card" id="profitCard">
+                    <h3 id="profitLabel">📈 Profit</h3>
+                    <div class="amount" id="dailyProfit">₹0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Summary -->
+        <div class="section">
+            <div class="monthly-summary">
+                <h3>Monthly Summary (<span id="currentMonth"></span>)</h3>
+                <div class="monthly-grid">
+                    <div class="monthly-item">
+                        <span>Revenue</span>
+                        <div class="value" style="color: #15803d;" id="monthlyRevenue">₹0</div>
+                    </div>
+                    <div class="monthly-item">
+                        <span>Expenses</span>
+                        <div class="value" style="color: #dc2626;" id="monthlyExpenses">₹0</div>
+                    </div>
+                    <div class="monthly-item">
+                        <span>Profit</span>
+                        <div class="value" id="monthlyProfit">₹0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Record Button -->
+        <div class="section">
+            <button class="btn btn-primary" onclick="showAddRecordModal()">
+                ➕ Add Daily Record
+            </button>
+        </div>
+
+        <!-- Records List -->
+        <div class="section">
+            <h3 style="margin-bottom: 1rem; color: #374151;">Today's Records</h3>
+            <div id="recordsList" class="records-section">
+                <div class="empty-state">
+                    <p>No records for this date</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Record Modal -->
+    <div id="addRecordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Daily Record</h3>
+                <p>Track opening/closing stock and calculate sales</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="recordDate" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Source</label>
+                    <div class="source-grid">
+                        <div class="source-btn active" data-source="shop1">🏪 Shop 1</div>
+                        <div class="source-btn" data-source="shop2">🏪 Shop 2</div>
+                        <div class="source-btn" data-source="route1">🚛 Route 1</div>
+                        <div class="source-btn" data-source="route2">🚛 Route 2</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Product</label>
+                    <select id="productSelect" class="form-select">
+                        <optgroup label="Fresh Milk">
+                            <option value="milk">Milk (Fresh) (L)</option>
+                            <option value="buffalo_milk">Buffalo Milk (L)</option>
+                            <option value="cow_milk">Cow Milk (L)</option>
+                            <option value="toned_milk">Toned Milk (L)</option>
+                            <option value="double_toned">Double Toned Milk (L)</option>
+                            <option value="full_cream">Full Cream Milk (L)</option>
+                        </optgroup>
+                        <optgroup label="Fermented">
+                            <option value="curd">Curd/Dahi (Kg)</option>
+                            <option value="buttermilk">Buttermilk/Chaas (L)</option>
+                            <option value="lassi">Lassi (Sweet) (L)</option>
+                            <option value="lassi_salt">Lassi (Salt) (L)</option>
+                            <option value="yogurt">Yogurt (Kg)</option>
+                        </optgroup>
+                        <optgroup label="Solids">
+                            <option value="paneer">Paneer (Kg)</option>
+                            <option value="ghee">Ghee (Pure) (Kg)</option>
+                            <option value="butter">Butter (Kg)</option>
+                            <option value="white_butter">White Butter (Kg)</option>
+                            <option value="cream">Fresh Cream (Kg)</option>
+                        </optgroup>
+                        <optgroup label="Flavored">
+                            <option value="flavored_milk">Flavored Milk (L)</option>
+                            <option value="badam_milk">Badam Milk (L)</option>
+                            <option value="chocolate_milk">Chocolate Milk (L)</option>
+                            <option value="strawberry_milk">Strawberry Milk (L)</option>
+                        </optgroup>
+                        <optgroup label="Sweets">
+                            <option value="shrikhand">Shrikhand (Kg)</option>
+                            <option value="mishti_doi">Mishti Doi (Kg)</option>
+                            <option value="kulfi">Kulfi (Pcs)</option>
+                            <option value="ice_cream">Ice Cream (L)</option>
+                        </optgroup>
+                        <optgroup label="Others">
+                            <option value="milk_powder">Milk Powder (Kg)</option>
+                            <option value="cottage_cheese">Cottage Cheese (Kg)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Opening Stock (<span id="openingUnit">L</span>)</label>
+                        <input type="number" step="0.1" id="openingStock" class="form-input" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Purchases (<span id="purchasesUnit">L</span>)</label>
+                        <input type="number" step="0.1" id="purchases" class="form-input" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Closing Stock (<span id="closingUnit">L</span>)</label>
+                        <input type="number" step="0.1" id="closingStock" class="form-input" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Rate (₹/<span id="rateUnit">L</span>)</label>
+                        <input type="number" step="0.01" id="rate" class="form-input" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Daily Expenses (₹)</label>
+                    <input type="number" step="0.01" id="expenses" class="form-input" placeholder="0">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Expense Details (Optional)</label>
+                    <input type="text" id="expenseDetails" class="form-input" placeholder="e.g., fuel, maintenance, wages">
+                </div>
+
+                <div id="calculationPreview" class="preview-box" style="display: none;">
+                    <h4>Calculation Preview:</h4>
+                    <div class="preview-details" id="previewDetails"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideAddRecordModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addRecord()">Add Record</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let dailyRecords = [];
+        let selectedSource = 'shop1';
+
+        // Product definitions
+        const products = {
+            milk: { label: 'Milk (Fresh)', unit: 'L', category: 'Fresh Milk' },
+            buffalo_milk: { label: 'Buffalo Milk', unit: 'L', category: 'Fresh Milk' },
+            cow_milk: { label: 'Cow Milk', unit: 'L', category: 'Fresh Milk' },
+            toned_milk: { label: 'Toned Milk', unit: 'L', category: 'Fresh Milk' },
+            double_toned: { label: 'Double Toned Milk', unit: 'L', category: 'Fresh Milk' },
+            full_cream: { label: 'Full Cream Milk', unit: 'L', category: 'Fresh Milk' },
+            curd: { label: 'Curd/Dahi', unit: 'Kg', category: 'Fermented' },
+            buttermilk: { label: 'Buttermilk/Chaas', unit: 'L', category: 'Fermented' },
+            lassi: { label: 'Lassi (Sweet)', unit: 'L', category: 'Fermented' },
+            lassi_salt: { label: 'Lassi (Salt)', unit: 'L', category: 'Fermented' },
+            yogurt: { label: 'Yogurt', unit: 'Kg', category: 'Fermented' },
+            paneer: { label: 'Paneer', unit: 'Kg', category: 'Solids' },
+            ghee: { label: 'Ghee (Pure)', unit: 'Kg', category: 'Solids' },
+            butter: { label: 'Butter', unit: 'Kg', category: 'Solids' },
+            white_butter: { label: 'White Butter', unit: 'Kg', category: 'Solids' },
+            cream: { label: 'Fresh Cream', unit: 'Kg', category: 'Solids' },
+            flavored_milk: { label: 'Flavored Milk', unit: 'L', category: 'Flavored' },
+            badam_milk: { label: 'Badam Milk', unit: 'L', category: 'Flavored' },
+            chocolate_milk: { label: 'Chocolate Milk', unit: 'L', category: 'Flavored' },
+            strawberry_milk: { label: 'Strawberry Milk', unit: 'L', category: 'Flavored' },
+            shrikhand: { label: 'Shrikhand', unit: 'Kg', category: 'Sweets' },
+            mishti_doi: { label: 'Mishti Doi', unit: 'Kg', category: 'Sweets' },
+            kulfi: { label: 'Kulfi', unit: 'Pcs', category: 'Sweets' },
+            ice_cream: { label: 'Ice Cream', unit: 'L', category: 'Sweets' },
+            milk_powder: { label: 'Milk Powder', unit: 'Kg', category: 'Others' },
+            cottage_cheese: { label: 'Cottage Cheese', unit: 'Kg', category: 'Others' }
+        };
+
+        const sources = {
+            shop1: { label: 'Shop 1', icon: '🏪' },
+            shop2: { label: 'Shop 2', icon: '🏪' },
+            route1: { label: 'Route 1', icon: '🚛' },
+            route2: { label: 'Route 2', icon: '🚛' }
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            setupEventListeners();
+            setDefaultDate();
+            updateDisplay();
+        });
+
+        function setupEventListeners() {
+            // Date change
+            document.getElementById('selectedDate').addEventListener('change', updateDisplay);
+            
+            // Product change
+            document.getElementById('productSelect').addEventListener('change', updateUnits);
+            
+            // Source selection
+            document.querySelectorAll('.source-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.source-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedSource = this.dataset.source;
+                });
+            });
+
+            // Form inputs for preview
+            ['openingStock', 'purchases', 'closingStock', 'rate', 'expenses'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updatePreview);
+            });
+        }
+
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('selectedDate').value = today;
+            document.getElementById('recordDate').value = today;
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('milkBusinessRecords');
+            if (saved) {
+                dailyRecords = JSON.parse(saved);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('milkBusinessRecords', JSON.stringify(dailyRecords));
+        }
+
+        function showAddRecordModal() {
+            document.getElementById('addRecordModal').classList.add('show');
+            updateUnits();
+        }
+
+        function hideAddRecordModal() {
+            document.getElementById('addRecordModal').classList.remove('show');
+            clearForm();
+        }
+
+        function clearForm() {
+            document.getElementById('openingStock').value = '';
+            document.getElementById('purchases').value = '';
+            document.getElementById('closingStock').value = '';
+            document.getElementById('rate').value = '';
+            document.getElementById('expenses').value = '';
+            document.getElementById('expenseDetails').value = '';
+            document.getElementById('calculationPreview').style.display = 'none';
+        }
+
+        function updateUnits() {
+            const selectedProduct = document.getElementById('productSelect').value;
+            const unit = products[selectedProduct].unit;
+            
+            document.getElementById('openingUnit').textContent = unit;
+            document.getElementById('purchasesUnit').textContent = unit;
+            document.getElementById('closingUnit').textContent = unit;
+            document.getElementById('rateUnit').textContent = unit;
+        }
+
+        function updatePreview() {
+            const opening = parseFloat(document.getElementById('openingStock').value) || 0;
+            const purchases = parseFloat(document.getElementById('purchases').value) || 0;
+            const closing = parseFloat(document.getElementById('closingStock').value) || 0;
+            const rate = parseFloat(document.getElementById('rate').value) || 0;
+            const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+
+            if (opening && closing && rate) {
+                const selectedProduct = document.getElementById('productSelect').value;
+                const unit = products[selectedProduct].unit;
+                const totalAvailable = opening + purchases;
+                const soldQuantity = totalAvailable - closing;
+                const revenue = soldQuantity * rate;
+                const profit = revenue - expenses;
+
+                document.getElementById('previewDetails').innerHTML = `
+                    <div>Total Available: ${totalAvailable.toFixed(1)}${unit}</div>
+                    <div>Sold Quantity: ${soldQuantity.toFixed(1)}${unit}</div>
+                    <div>Revenue: ₹${revenue.toLocaleString()}</div>
+                    <div style="font-weight: bold;">Profit: ₹${profit.toLocaleString()}</div>
+                `;
+                document.getElementById('calculationPreview').style.display = 'block';
+            } else {
+                document.getElementById('calculationPreview').style.display = 'none';
+            }
+        }
+
+        function addRecord() {
+            const opening = parseFloat(document.getElementById('openingStock').value) || 0;
+            const purchases = parseFloat(document.getElementById('purchases').value) || 0;
+            const closing = parseFloat(document.getElementById('closingStock').value) || 0;
+            const rate = parseFloat(document.getElementById('rate').value) || 0;
+            const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+
+            if (!opening || !closing || !rate) {
+                alert('Please fill in Opening Stock, Closing Stock, and Rate');
+                return;
+            }
+
+            const totalAvailable = opening + purchases;
+            const soldQuantity = totalAvailable - closing;
+            const revenue = soldQuantity * rate;
+            const profit = revenue - expenses;
+
+            const record = {
+                id: Date.now(),
+                date: document.getElementById('recordDate').value,
+                source: selectedSource,
+                product: document.getElementById('productSelect').value,
+                openingStock: opening,
+                purchases: purchases,
+                closingStock: closing,
+                rate: rate,
+                expenses: expenses,
+                expenseDetails: document.getElementById('expenseDetails').value,
+                soldQuantity: soldQuantity,
+                revenue: revenue,
+                profit: profit,
+                createdAt: new Date().toISOString()
+            };
+
+            dailyRecords.unshift(record);
+            saveData();
+            hideAddRecordModal();
+            updateDisplay();
+        }
+
+        function deleteRecord(id) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                dailyRecords = dailyRecords.filter(record => record.id !== id);
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            const selectedDate = document.getElementById('selectedDate').value;
+            const filteredRecords = dailyRecords.filter(record => record.date === selectedDate);
+            
+            // Calculate daily totals
+            const dailyRevenue = filteredRecords.reduce((sum, record) => sum + record.revenue, 0);
+            const dailyExpenses = filteredRecords.reduce((sum, record) => sum + record.expenses, 0);
+            const dailyProfit = dailyRevenue - dailyExpenses;
+            const dailySold = filteredRecords.reduce((sum, record) => sum + record.soldQuantity, 0);
+
+            // Update daily summary
+            document.getElementById('dailyRevenue').textContent = `₹${dailyRevenue.toLocaleString()}`;
+            document.getElementById('dailySold').textContent = `${dailySold.toFixed(1)} units`;
+            document.getElementById('dailyExpenses').textContent = `₹${dailyExpenses.toLocaleString()}`;
+            document.getElementById('dailyProfit').textContent = `₹${dailyProfit.toLocaleString()}`;
+
+            // Update profit card styling
+            const profitCard = document.getElementById('profitCard');
+            const profitLabel = document.getElementById('profitLabel');
+            if (dailyProfit >= 0) {
+                profitCard.className = 'summary-card profit';
+                profitLabel.textContent = '📈 Profit';
+            } else {
+                profitCard.className = 'summary-card loss';
+                profitLabel.textContent = '📉 Loss';
+            }
+
+            // Calculate monthly totals
+            const currentMonth = selectedDate.slice(0, 7);
+            document.getElementById('currentMonth').textContent = currentMonth;
+            
+            const monthlyRecords = dailyRecords.filter(record => record.date.startsWith(currentMonth));
+            const monthlyRevenue = monthlyRecords.reduce((sum, record) => sum + record.revenue, 0);
+            const monthlyExpenses = monthlyRecords.reduce((sum, record) => sum + record.expenses, 0);
+            const monthlyProfit = monthlyRevenue - monthlyExpenses;
+
+            document.getElementById('monthlyRevenue').textContent = `₹${monthlyRevenue.toLocaleString()}`;
+            document.getElementById('monthlyExpenses').textContent = `₹${monthlyExpenses.toLocaleString()}`;
+            document.getElementById('monthlyProfit').textContent = `₹${monthlyProfit.toLocaleString()}`;
+            document.getElementById('monthlyProfit').style.color = monthlyProfit >= 0 ? '#15803d' : '#ea580c';
+
+            // Update records list
+            updateRecordsList(filteredRecords);
+        }
+
+        function updateRecordsList(records) {
+            const recordsList = document.getElementById('recordsList');
+            
+            if (records.length === 0) {
+                recordsList.innerHTML = '<div class="empty-state"><p>No records for this date</p></div>';
+                return;
+            }
+
+            recordsList.innerHTML = records.map(record => {
+                const product = products[record.product];
+                const source = sources[record.source];
+                
+                return `
+                    <div class="record-item">
+                        <div class="record-header">
+                            <div class="record-title">
+                                <h4>${source.icon} ${source.label}</h4>
+                                <div class="product-tag">${product.label}</div>
+                            </div>
+                            <div class="record-profit ${record.profit >= 0 ? 'profit-positive' : 'profit-negative'}">
+                                ₹${record.profit.toLocaleString()}
+                            </div>
+                        </div>
+                        
+                        <div class="record-details">
+                            <div>Opening: ${record.openingStock}${product.unit}</div>
+                            <div>Purchases: ${record.purchases}${product.unit}</div>
+                            <div>Closing: ${record.closingStock}${product.unit}</div>
+                            <div>Sold: ${record.soldQuantity.toFixed(1)}${product.unit}</div>
+                        </div>
+                        
+                        <div class="record-summary">
+                            Rate: ₹${record.rate}/${product.unit} • Revenue: ₹${record.revenue.toLocaleString()}
+                            ${record.expenses > 0 ? ` • Expenses: ₹${record.expenses.toLocaleString()}` : ''}
+                        </div>
+                        
+                        ${record.expenseDetails ? `<div style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.5rem;">${record.expenseDetails}</div>` : ''}
+                        
+                        <button class="delete-btn" onclick="deleteRecord(${record.id})">Delete</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Utility functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('addRecordModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideAddRecordModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideAddRecordModal();
+            }
+        });
+    </script>
+</body>
+</html>
