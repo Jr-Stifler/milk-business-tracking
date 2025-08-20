@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milk Business - 3 Page System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .date-display {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-bottom: 2px solid #e5e7eb;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            background: #f9fafb;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            min-width: 120px;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+
+        .nav-tab:hover {
+            background: #f3f4f6;
+        }
+
+        .page {
+            display: none;
+            padding: 1rem;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: #f9fafb;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .section-content {
+            padding: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 2px solid #d1d5db;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .product-list {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-item.has-stock {
+            background: white;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .product-details {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .product-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stock-input {
+            width: 80px;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+
+        .summary-section {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .summary-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            background: white;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .activity-amount {
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .delete-btn:hover {
+            background: #fee2e2;
+        }
+
+        .alert {
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .status-opening {
+            background: #f59e0b;
+        }
+
+        .status-active {
+            background: #10b981;
+        }
+
+        .status-closing {
+            background: #3b82f6;
+        }
+
+        .status-completed {
+            background: #6b7280;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                box-shadow: none;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🥛 Milk Business Tracker</h1>
+            <div class="date-display" id="currentDate">Today's Date</div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showPage('opening')">
+                <span class="status-indicator status-opening"></span>
+                Opening Stock
+            </button>
+            <button class="nav-tab" onclick="showPage('activities')">
+                <span class="status-indicator status-active"></span>
+                Daily Activities
+            </button>
+            <button class="nav-tab" onclick="showPage('closing')">
+                <span class="status-indicator status-closing"></span>
+                Closing Stock
+            </button>
+        </div>
+
+        <!-- Page 1: Opening Stock -->
+        <div id="opening" class="page active">
+            <div class="page-title">
+                🌅 Morning Opening Stock
+                <span style="font-size: 0.875rem; color: #6b7280; margin-left: auto;">Step 1 of 3</span>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="summary-section">
+                <h3 style="margin-bottom: 1rem; color: #1e40af;">📊 Today's Overview</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalOpeningValue">₹0</div>
+                        <div class="summary-label">Opening Value</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalOpeningItems">0</div>
+                        <div class="summary-label">Items with Stock</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Selection -->
+            <div class="section">
+                <div class="section-header">📍 Select Location</div>
+                <div class="section-content">
+                    <div class="form-group">
+                        <select id="openingLocation" class="form-select" onchange="updateOpeningProducts()">
+                            <option value="">Choose Location</option>
+                            <option value="shop1">🏪 Shop 1 - Main Store</option>
+                            <option value="shop2">🏪 Shop 2 - Branch Store</option>
+                            <option value="route1">🚛 Route 1 - Morning Route</option>
+                            <option value="route2">🚛 Route 2 - Evening Route</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product List -->
+            <div class="section">
+                <div class="section-header">📦 Vijaya Dairy Products - Opening Stock</div>
+                <div class="section-content">
+                    <div class="product-list" id="openingProductList">
+                        <!-- Products will be populated here -->
+                    </div>
+                    <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+                        <button class="btn btn-success btn-block" onclick="saveOpeningStock()">
+                            💾 Save Opening Stock
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 2: Daily Activities -->
+        <div id="activities" class="page">
+            <div class="page-title">
+                🔄 Daily Activities & Deliveries
+                <span style="font-size: 0.875rem; color: #6b7280; margin-left: auto;">Step 2 of 3</span>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="summary-section">
+                <h3 style="margin-bottom: 1rem; color: #1e40af;">📈 Today's Activities</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalDeliveries">0</div>
+                        <div class="summary-label">Deliveries</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalPurchases">0</div>
+                        <div class="summary-label">Purchases</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Activity Section -->
+            <div class="section">
+                <div class="section-header">➕ Add New Activity</div>
+                <div class="section-content">
+                    <div class="form-group">
+                        <label class="form-label">Activity Type</label>
+                        <select id="activityType" class="form-select" onchange="toggleActivityForm()">
+                            <option value="">Select Activity</option>
+                            <option value="delivery">🚚 Product Delivery (From Company)</option>
+                            <option value="purchase">🛒 Additional Purchase</option>
+                            <option value="return">↩️ Product Return</option>
+                            <option value="expense">💸 Business Expense</option>
+                        </select>
+                    </div>
+
+                    <div id="activityForm" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Location</label>
+                            <select id="activityLocation" class="form-select">
+                                <option value="shop1">🏪 Shop 1</option>
+                                <option value="shop2">🏪 Shop 2</option>
+                                <option value="route1">🚛 Route 1</option>
+                                <option value="route2">🚛 Route 2</option>
+                            </select>
+                        </div>
+
+                        <div id="productActivityForm" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">Product</label>
+                                <select id="activityProduct" class="form-select">
+                                    <!-- Products will be populated -->
+                                </select>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" id="activityQuantity" class="form-input" step="0.1" placeholder="0">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Rate (₹)</label>
+                                    <input type="number" id="activityRate" class="form-input" step="0.01" placeholder="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="expenseActivityForm" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">Expense Type</label>
+                                <select id="expenseType" class="form-select">
+                                    <option value="fuel">⛽ Fuel</option>
+                                    <option value="transport">🚛 Transportation</option>
+                                    <option value="maintenance">🔧 Vehicle Maintenance</option>
+                                    <option value="wages">👥 Wages</option>
+                                    <option value="rent">🏠 Shop Rent</option>
+                                    <option value="utilities">💡 Utilities</option>
+                                    <option value="other">📝 Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Amount (₹)</label>
+                                <input type="number" id="expenseAmount" class="form-input" step="0.01" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Notes (Optional)</label>
+                            <input type="text" id="activityNotes" class="form-input" placeholder="Additional details...">
+                        </div>
+
+                        <button class="btn btn-primary btn-block" onclick="addActivity()">
+                            ➕ Add Activity
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activities List -->
+            <div class="section">
+                <div class="section-header">📋 Today's Activities Log</div>
+                <div class="section-content">
+                    <div class="product-list" id="activitiesList">
+                        <div style="text-align: center; padding: 2rem; color: #6b7280;">
+                            No activities recorded yet
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 3: Closing Stock -->
+        <div id="closing" class="page">
+            <div class="page-title">
+                🌙 Evening Closing Stock
+                <span style="font-size: 0.875rem; color: #6b7280; margin-left: auto;">Step 3 of 3</span>
+            </div>
+
+            <!-- Final Summary -->
+            <div class="summary-section">
+                <h3 style="margin-bottom: 1rem; color: #1e40af;">📊 Final Day Summary</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalDaySales">₹0</div>
+                        <div class="summary-label">Total Sales</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalDayProfit">₹0</div>
+                        <div class="summary-label">Net Profit</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Selection for Closing -->
+            <div class="section">
+                <div class="section-header">📍 Select Location for Closing</div>
+                <div class="section-content">
+                    <div class="form-group">
+                        <select id="closingLocation" class="form-select" onchange="updateClosingProducts()">
+                            <option value="">Choose Location</option>
+                            <option value="shop1">🏪 Shop 1 - Main Store</option>
+                            <option value="shop2">🏪 Shop 2 - Branch Store</option>
+                            <option value="route1">🚛 Route 1 - Morning Route</option>
+                            <option value="route2">🚛 Route 2 - Evening Route</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Closing Stock Products -->
+            <div class="section">
+                <div class="section-header">🔢 Closing Stock Count</div>
+                <div class="section-content">
+                    <div class="product-list" id="closingProductList">
+                        <!-- Products will be populated here -->
+                    </div>
+                    <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+                        <button class="btn btn-success btn-block" onclick="saveClosingStock()">
+                            ✅ Complete Day & Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day Complete Section -->
+            <div class="section" id="dayCompleteSection" style="display: none;">
+                <div class="section-header">🎉 Day Complete!</div>
+                <div class="section-content">
+                    <div class="alert alert-success">
+                        ✅ All data saved successfully! Your business day is complete.
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" onclick="exportDayData()">
+                            📊 Export Day Report
+                        </button>
+                        <button class="btn btn-secondary" onclick="startNewDay()">
+                            🆕 Start New Day
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global data storage
+        let businessData = {
+            currentDate: new Date().toISOString().split('T')[0],
+            openingStock: {},
+            activities: [],
+            closingStock: {},
+            dailyRecords: []
+        };
+
+        // Vijaya Dairy / Krishna Milk Union Products with real pricing
+        const vijayadairyProducts = {
+            // Fresh Milk Products
+            'vijaya_fresh_milk': { name: 'Vijaya Fresh Milk', unit: 'L', category: 'Fresh Milk', rate: 58, package: '500ml Pouch' },
+            'vijaya_buffalo_milk': { name: 'Vijaya Buffalo Milk', unit: 'L', category: 'Fresh Milk', rate: 65, package: '500ml Pouch' },
+            'vijaya_cow_milk': { name: 'Vijaya Cow Milk', unit: 'L', category: 'Fresh Milk', rate: 55, package: '500ml Pouch' },
+            'vijaya_toned_milk': { name: 'Vijaya Toned Milk', unit: 'L', category: 'Fresh Milk', rate: 52, package: '500ml Pouch' },
+            'vijaya_full_cream': { name: 'Vijaya Full Cream Milk', unit: 'L', category: 'Fresh Milk', rate: 62, package: '500ml Pouch' },
+            
+            // Fermented Products
+            'vijaya_curd': { name: 'Vijaya Curd', unit: 'Kg', category: 'Fermented', rate: 80, package: '200g Cup' },
+            'vijaya_buttermilk': { name: 'Vijaya Buttermilk', unit: 'L', category: 'Fermented', rate: 25, package: '200ml Pouch' },
+            'vijaya_lassi_sweet': { name: 'Vijaya Sweet Lassi', unit: 'L', category: 'Fermented', rate: 35, package: '200ml Cup' },
+            'vijaya_lassi_mango': { name: 'Vijaya Mango Lassi', unit: 'L', category: 'Fermented', rate: 40, package: '200ml Cup' },
+            
+            // Milk Solids & Fat Products
+            'vijaya_paneer': { name: 'Vijaya Paneer', unit: 'Kg', category: 'Solids', rate: 320, package: '200g Pack' },
+            'vijaya_ghee': { name: 'Vijaya Pure Ghee', unit: 'Kg', category: 'Solids', rate: 580, package: '500g Tin' },
+            'vijaya_butter': { name: 'Vijaya Butter', unit: 'Kg', category: 'Solids', rate: 380, package: '100g Pack' },
+            'vijaya_cream': { name: 'Vijaya Fresh Cream', unit: 'Kg', category: 'Solids', rate: 220, package: '200ml Pack' },
+            
+            // Ice Creams & Sweets
+            'vijaya_icecream_vanilla': { name: 'Vijaya Vanilla Ice Cream', unit: 'L', category: 'Ice Cream', rate: 180, package: '500ml Cup' },
+            'vijaya_icecream_chocolate': { name: 'Vijaya Chocolate Ice Cream', unit: 'L', category: 'Ice Cream', rate: 190, package: '500ml Cup' },
+            'vijaya_kulfi': { name: 'Vijaya Kulfi', unit: 'Pcs', category: 'Ice Cream', rate: 15, package: '50ml Stick' },
+            'vijaya_basundi': { name: 'Vijaya Basundi', unit: 'Kg', category: 'Sweets', rate: 160, package: '200g Cup' },
+            
+            // Flavored Milk
+            'vijaya_badam_milk': { name: 'Vijaya Badam Milk', unit: 'L', category: 'Flavored', rate: 45, package: '200ml Tetra Pack' },
+            'vijaya_chocolate_milk': { name: 'Vijaya Chocolate Milk', unit: 'L', category: 'Flavored', rate: 42, package: '200ml Tetra Pack' },
+            'vijaya_strawberry_milk': { name: 'Vijaya Strawberry Milk', unit: 'L', category: 'Flavored', rate: 42, package: '200ml Tetra Pack' },
+            
+            // Powder Products
+            'vijaya_milk_powder': { name: 'Vijaya Milk Powder', unit: 'Kg', category: 'Powder', rate: 420, package: '500g Pack' },
+            'vijaya_skimmed_powder': { name: 'Vijaya Skimmed Milk Powder', unit: 'Kg', category: 'Powder', rate: 380, package: '500g Pack' }
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBusinessData();
+            updateCurrentDate();
+            populateProductSelects();
+        });
+
+        function loadBusinessData() {
+            const saved = localStorage.getItem('milkBusinessData');
+            if (saved) {
+                businessData = { ...businessData, ...JSON.parse(saved) };
+            }
+        }
+
+        function saveBusinessData() {
+            localStorage.setItem('milkBusinessData', JSON.stringify(businessData));
+        }
+
+        function updateCurrentDate() {
+            const today = new Date();
+            document.getElementById('currentDate').textContent = today.toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            businessData.currentDate = today.toISOString().split('T')[0];
+        }
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Find and activate the correct tab
+            const tabs = document.querySelectorAll('.nav-tab');
+            if (pageId === 'opening') {
+                tabs[0].classList.add('active');
+                updateOpeningSummary();
+            } else if (pageId === 'activities') {
+                tabs[1].classList.add('active');
+                updateActivitiesSummary();
+                displayActivities();
+            } else if (pageId === 'closing') {
+                tabs[2].classList.add('active');
+                updateClosingSummary();
+            }
+        }
+
+        function updateOpeningProducts() {
+            const location = document.getElementById('openingLocation').value;
+            if (!location) return;
+
+            const productList = document.getElementById('openingProductList');
+            productList.innerHTML = '';
+
+            Object.entries(vijayadairyProducts).forEach(([key, product]) => {
+                const currentStock = businessData.openingStock[`${location}_${key}`] || 0;
+                
+                const productItem = document.createElement('div');
+                productItem.className = `product-item ${currentStock > 0 ? 'has-stock' : ''}`;
+                productItem.innerHTML = `
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-details">₹${product.rate}/${product.unit} • ${product.package}</div>
+                    </div>
+                    <div class="product-actions">
+                        <input type="number" class="stock-input" 
+                               value="${currentStock}" 
+                               step="0.1" 
+                               placeholder="0"
+                               onchange="updateOpeningStock('${location}', '${key}', this.value)">
+                        <span style="font-size: 0.75rem; color: #6b7280;">${product.unit}</span>
+                    </div>
+                
